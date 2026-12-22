@@ -486,16 +486,16 @@ namespace PKI.EnterprisePKI {
         function __processCerts ($CAObject, $projectedChain) {
             Write-Verbose "Processing Certification Authority Issuer URLs..."
             Write-Debug "Processing Certification Authority Issuer URLs..."
-            for ($n = 0; $n -lt $urlPack.AIA.Length; $n++) {
+            for ($n = 0; $n -lt $BaseCrlUrlPack.AIA.Length; $n++) {
                 $urlElement = New-Object PKI.EnterprisePKI.UrlElement -Property @{
                     Name = "AIA Location #$($n + 1)";
-                    Url = $urlPack.AIA[$n];
+                    Url = $BaseCrlUrlPack.AIA[$n];
                     UrlType = [PKI.EnterprisePKI.UrlType]::Certificate;
                 }
                 $obj = __downloadCert $urlElement.Url
                 if ($obj -is [Security.Cryptography.X509Certificates.X509Certificate2]) {
                     $urlElement.SetObject($obj)
-                    $urlElement = __verifyAIA $urlElement $projectedChain[$n + 1]
+                    $urlElement = __verifyAIA $urlElement $projectedChain[$chainIndex + 1]
                 } else {
                     Write-Debug "Failed to download certificate."
                     $urlElement.SetError($s_error -bor [PKI.EnterprisePKI.UrlStatus]::FailedToDownload)
@@ -508,13 +508,13 @@ namespace PKI.EnterprisePKI {
         function __processOcsp ($CAObject, $projectedChain) {
             Write-Verbose "Processing On-line Certificate Status Protocol URLs..."
             Write-Debug "Processing On-line Certificate Status Protocol URLs..."
-            for ($n = 0; $n -lt $urlPack.OCSP.Length; $n++) {
+            for ($n = 0; $n -lt $BaseCrlUrlPack.OCSP.Length; $n++) {
                 $urlElement = New-Object PKI.EnterprisePKI.UrlElement -Property @{
                     Name = "OCSP Location #$($n + 1)";
-                    Url = $urlPack.OCSP[$n];
+                    Url = $BaseCrlUrlPack.OCSP[$n];
                     UrlType = [PKI.EnterprisePKI.UrlType]::Ocsp;
                 }
-                __verifyOCSP $projectedChain[$n] $urlElement
+                __verifyOCSP $projectedChain[$chainIndex] $urlElement
                 $CAObject.URLs += $urlElement
             }
         }
